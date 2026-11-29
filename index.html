@@ -247,7 +247,7 @@
   <div class="wrap">
     <span class="demo-badge">Demo — no real liquidity yet</span>
     <h1>Swap <span>RPO</span> and USDT</h1>
-    <p>Trade RPO against USDT on the RPO network. Simple swap, 0.3% fee, no order book. Liquidity is coming soon — for now, try the demo.</p>
+    <p>Trade RPO against USDT on the RPO network. Simple swap, 0.3% fee paid in RPO, no order book. Liquidity is coming soon — for now, try the demo.</p>
     <div class="stats">
       <div class="stat"><b id="statTvl">$0</b><span>Total value locked</span></div>
       <div class="stat"><b id="statVol">$0.00</b><span>24h volume (demo)</span></div>
@@ -343,7 +343,7 @@
       </details>
       <details>
         <summary>What is the swap fee?</summary>
-        <p>0.3% per swap — the standard AMM fee. In the live pool, fees go to liquidity providers.</p>
+        <p>0.3% per swap — the standard AMM fee, paid in RPO. In the live pool, fees go to liquidity providers.</p>
       </details>
       <details>
         <summary>Which tokens can I trade?</summary>
@@ -543,9 +543,15 @@
   }
   function quote(pay, token) {
     if (!(pay > 0)) return { out: 0, fee: 0, min: 0 };
-    var gross = token === 'RPO' ? pay * DEMO_RATE : pay / DEMO_RATE;
-    var fee = gross * FEE;
-    var out = gross - fee;
+    var fee, out;
+    if (token === 'RPO') {
+      fee = pay * FEE;                 // fee in RPO, taken from the RPO input
+      out = (pay - fee) * DEMO_RATE;   // USDT out
+    } else {
+      var grossRpo = pay / DEMO_RATE;  // RPO before fee
+      fee = grossRpo * FEE;            // fee in RPO
+      out = grossRpo - fee;            // RPO out
+    }
     var min = out * (1 - SLIPPAGE);
     return { out: out, fee: fee, min: min };
   }
@@ -560,7 +566,7 @@
       ? '1 RPO = 0.05 USDT'
       : '1 USDT = 20 RPO';
     document.getElementById('feeLine').textContent = pay > 0
-      ? fmt(q.fee) + ' ' + recvToken + ' (0.3%)'
+      ? fmt(q.fee) + ' RPO (0.3%)'
       : '—';
     document.getElementById('minLine').textContent = pay > 0
       ? fmt(q.min) + ' ' + recvToken
